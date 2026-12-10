@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
 ### Added
 
 - First version of the SmartTub integration, created from the Gladys JavaScript template.
@@ -26,4 +28,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, the Open-Meteo weather example and the template demo scene entries.
 
-[Unreleased]: https://github.com/gboulvin/gladys-smarttub/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-smarttub/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-smarttub/releases/tag/v1.1.0
