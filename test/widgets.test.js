@@ -3,70 +3,92 @@ import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
 import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { spaExternalId } from '../src/devices/spa.js';
+import { SPA_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
+import { SPA_ID, createFakeApi } from './fakeApi.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+const widget = WIDGETS[SPA_STATUS_WIDGET];
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
+function setup() {
+  const api = createFakeApi();
+  const gladys = createFakeGladys();
+  const device = spaExternalId(gladys, SPA_ID);
+  const get = (settings = { device }) =>
+    widget.get(gladys, { settings, language: 'en', units: 'metric', client: api.client });
+  return { api, gladys, device, get };
+}
 
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
+test('the spa_status content is rendered exactly as sent', async () => {
+  const { get } = setup();
+  assert.deepEqual(validateWidgetContent(await get()), []);
 });
 
 test('the live tiles reference features the integration publishes', async () => {
+  const { api, gladys, get } = setup();
   const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
+    (await buildDiscoveredDevices(gladys, api.client)).flatMap((d) =>
+      d.features.map((f) => f.external_id),
     ),
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
+  const tiles = (await get()).components.filter((c) => c.device_feature);
+  assert.equal(tiles.length, 2);
+  for (const tile of tiles) {
     assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
   }
 });
 
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
+test('the status rows follow the spa', async () => {
+  const { api, get } = setup();
+  api.spa.heater = 'ON';
+  api.spa.pumps[0].state = 'LOW';
+  const status = (await get()).components.find((c) => c.type === 'status');
+  const heating = status.items.find((i) => i.icon === 'zap');
+  assert.equal(heating.color, 'success');
+  assert.equal(status.items.find((i) => i.icon === 'wind').value, 1);
 });
 
-test('an unknown widget action fails, so the user sees the error', async () => {
+test('a widget without a spa asks to choose one, and a cloud failure is shown', async () => {
+  const { api, get } = setup();
+  const empty = await get({});
+  assert.deepEqual(validateWidgetContent(empty), []);
+  assert.equal(empty.components[0].type, 'text');
+
+  api.client.fetch = async () => {
+    throw new TypeError('offline');
+  };
+  api.client.statusCache.clear();
+  const content = await get();
+  assert.deepEqual(validateWidgetContent(content), []);
+  assert.equal(content.components.find((c) => c.type === 'status').items[0].color, 'danger');
+});
+
+test('the buttons are handled and answer a short multi-language toast', async () => {
+  const { api, gladys, get } = setup();
+  const buttons = (await get()).components.filter((c) => c.type === 'button');
+  assert.equal(buttons.length, 2);
+  for (const { action } of buttons) {
+    const message = await widget.action(gladys, {
+      actionKey: action.key,
+      params: action.params,
+      values: { mode: 'REST' },
+      client: api.client,
+    });
+    for (const lang of ['en', 'fr', 'de', 'es']) {
+      assert.ok(message[lang] && message[lang].length <= 200, `toast ${lang}`);
+    }
+  }
+  assert.equal(api.spa.heatMode, 'REST');
+});
+
+test('an unknown widget action or spa fails, so the user sees the error', async () => {
+  const { api, gladys, device } = setup();
   await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
+    widget.action(gladys, { actionKey: 'nope', params: { device }, client: api.client }),
     /Unknown widget action/,
+  );
+  await assert.rejects(
+    widget.action(gladys, { actionKey: 'refresh', params: {}, client: api.client }),
+    /Unknown spa/,
   );
 });
 

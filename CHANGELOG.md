@@ -13,5 +13,17 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the SmartTub integration, created from the Gladys JavaScript template.
+- SmartTub cloud client: sign-in with the account email and password, spas discovery, automatic re-login.
+- One device per spa: water and ambient temperature, adjustable target temperature, heater, filtration and online indicators, jets/blower/circulation pumps, light zones (on/off and brightness).
+- Scene triggers `spa_error`, `spa_offline` and `spa_back_online`; scene actions `set_temperature`, `set_heat_mode` and `refresh_spa`; dashboard widget `spa_status`; a "Test the connection" button.
+- Manifest texts and user documentation in English, French, German and Spanish; a SmartTub cover image.
+
+### Changed
+
+- The SDK `@gladysassistant/integration-sdk` is on its latest version (0.16.1).
+
+### Removed
+
+- The demo devices, the Open-Meteo weather example and the template demo scene entries.
 
 [Unreleased]: https://github.com/gboulvin/gladys-smarttub/commits/main

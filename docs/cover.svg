@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b3d6b"/>
+      <stop offset="1" stop-color="#12a4c9"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="534" fill="url(#bg)"/>
+  <!-- water waves -->
+  <path d="M0 400 Q100 370 200 400 T400 400 T600 400 T800 400 V534 H0 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <path d="M0 440 Q100 410 200 440 T400 440 T600 440 T800 440 V534 H0 Z" fill="#ffffff" fill-opacity="0.12"/>
+  <!-- spa tub -->
+  <rect x="230" y="215" width="340" height="120" rx="40" fill="#f4f8fb"/>
+  <rect x="250" y="235" width="300" height="80" rx="28" fill="#27c3e6"/>
+  <path d="M262 265 Q292 245 322 265 T382 265 T442 265 T502 265 T542 265" stroke="#ffffff" stroke-width="6" fill="none" stroke-linecap="round" stroke-opacity="0.8"/>
+  <!-- steam -->
+  <g stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round" stroke-opacity="0.85">
+    <path d="M330 195 Q315 170 330 148 T330 105"/>
+    <path d="M400 195 Q385 170 400 148 T400 105"/>
+    <path d="M470 195 Q455 170 470 148 T470 105"/>
+  </g>
+  <text x="400" y="470" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="96" font-weight="700" fill="#ffffff">SmartTub</text>
+  <text x="400" y="510" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#d9f3fb">Gladys Assistant</text>
+</svg>
