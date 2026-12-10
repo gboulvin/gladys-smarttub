@@ -4,176 +4,476 @@
   "name": "SmartTub",
   "description": {
     "en": "SmartTub spas: temperature, jets, lighting, filtration, water status",
-    "fr": "Intégration SmartTub pour Gladys Assistant.",
-    "de": "SmartTub-Integration für Gladys Assistant.",
-    "es": "Integración de SmartTub para Gladys Assistant."
+    "fr": "Spas SmartTub : température, jets, éclairage, filtration, état de l’eau",
+    "de": "SmartTub-Spas: Temperatur, Düsen, Beleuchtung, Filtration, Wasserstatus",
+    "es": "Spas SmartTub: temperatura, chorros, iluminación, filtración, estado del agua"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-smarttub:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-smarttub/main/cover.png",
   "categories": ["appliances"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Sign in with the email and password of your SmartTub account (the one used in the SmartTub mobile app). The spas of the account are then offered in the Discovery tab. The spa is reached through the SmartTub cloud.",
+        "fr": "Connectez-vous avec l’e-mail et le mot de passe de votre compte SmartTub (celui de l’application mobile). Les spas du compte sont ensuite proposés dans l’onglet Découverte. Le spa est joint via le cloud SmartTub.",
+        "de": "Melden Sie sich mit E-Mail und Passwort Ihres SmartTub-Kontos an (wie in der mobilen App). Die Spas des Kontos erscheinen dann im Reiter Erkennung. Der Spa wird über die SmartTub-Cloud erreicht.",
+        "es": "Inicie sesión con el correo y la contraseña de su cuenta SmartTub (la de la app móvil). Los spas de la cuenta aparecen luego en la pestaña Descubrimiento. El spa se controla a través de la nube de SmartTub."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://www.home-assistant.io/integrations/smarttub/",
+          "label": {
+            "en": "Home Assistant SmartTub documentation",
+            "fr": "Documentation SmartTub de Home Assistant",
+            "de": "SmartTub-Dokumentation von Home Assistant",
+            "es": "Documentación SmartTub de Home Assistant"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "Email",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "Email of the SmartTub account.",
+        "fr": "E-mail du compte SmartTub.",
+        "de": "E-Mail des SmartTub-Kontos.",
+        "es": "Correo de la cuenta SmartTub."
+      },
+      "placeholder": {
+        "en": "name@example.com",
+        "fr": "nom@exemple.fr",
+        "de": "name@beispiel.de",
+        "es": "nombre@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "description": {
+        "en": "Password of the SmartTub account.",
+        "fr": "Mot de passe du compte SmartTub.",
+        "de": "Passwort des SmartTub-Kontos.",
+        "es": "Contraseña de la cuenta SmartTub."
+      },
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the spa is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture du spa, en secondes (une minute minimum).",
+        "de": "Wie oft der Spa gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura del spa, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 120,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "spa_error",
+      "label": {
+        "en": "Spa error",
+        "fr": "Erreur du spa",
+        "de": "Spa-Fehler",
+        "es": "Error del spa"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The spa reports a new error.",
+        "fr": "Le spa signale une nouvelle erreur.",
+        "de": "Der Spa meldet einen neuen Fehler.",
+        "es": "El spa informa de un nuevo error."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "code",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Error code",
+            "fr": "Code d’erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        },
+        {
+          "key": "title",
+          "type": "string",
+          "label": {
+            "en": "Error title",
+            "fr": "Titre de l’erreur",
+            "de": "Fehlertitel",
+            "es": "Título del error"
+          }
+        },
+        {
+          "key": "description",
+          "type": "string",
+          "label": {
+            "en": "Description",
+            "fr": "Description",
+            "de": "Beschreibung",
+            "es": "Descripción"
+          }
+        }
+      ]
+    },
+    {
+      "key": "spa_offline",
+      "label": {
+        "en": "Spa offline",
+        "fr": "Spa hors ligne",
+        "de": "Spa offline",
+        "es": "Spa sin conexión"
+      },
+      "description": {
+        "en": "The spa lost its connection to the SmartTub cloud.",
+        "fr": "Le spa a perdu sa connexion au cloud SmartTub.",
+        "de": "Der Spa hat die Verbindung zur SmartTub-Cloud verloren.",
+        "es": "El spa perdió la conexión con la nube de SmartTub."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          }
+        }
+      ]
+    },
+    {
+      "key": "spa_back_online",
+      "label": {
+        "en": "Spa back online",
+        "fr": "Spa de nouveau en ligne",
+        "de": "Spa wieder online",
+        "es": "Spa de nuevo en línea"
+      },
+      "description": {
+        "en": "The spa is connected to the SmartTub cloud again.",
+        "fr": "Le spa est de nouveau connecté au cloud SmartTub.",
+        "de": "Der Spa ist wieder mit der SmartTub-Cloud verbunden.",
+        "es": "El spa vuelve a estar conectado a la nube de SmartTub."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "set_temperature",
+      "label": {
+        "en": "Set the spa temperature",
+        "fr": "Régler la température du spa",
+        "de": "Spa-Temperatur einstellen",
+        "es": "Ajustar la temperatura del spa"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Set the target water temperature of a spa.",
+        "fr": "Règle la température d’eau visée d’un spa.",
+        "de": "Stellt die Zieltemperatur des Wassers eines Spas ein.",
+        "es": "Fija la temperatura objetivo del agua de un spa."
+      },
+      "timeout_seconds": 30,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          },
+          "required": true
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          },
+          "required": true,
+          "min": 10,
+          "max": 40
+        }
+      ],
+      "outputs": [
+        {
+          "key": "target_temperature",
+          "type": "number",
+          "label": {
+            "en": "Target temperature",
+            "fr": "Température visée",
+            "de": "Zieltemperatur",
+            "es": "Temperatura objetivo"
+          }
+        }
+      ]
+    },
+    {
+      "key": "set_heat_mode",
+      "label": {
+        "en": "Set the heat mode",
+        "fr": "Choisir le mode de chauffe",
+        "de": "Heizmodus wählen",
+        "es": "Elegir el modo de calor"
+      },
+      "description": {
+        "en": "Switch a spa to another heat mode.",
+        "fr": "Passe un spa dans un autre mode de chauffe.",
+        "de": "Schaltet einen Spa in einen anderen Heizmodus.",
+        "es": "Cambia un spa a otro modo de calor."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          },
+          "required": true
+        },
+        {
+          "key": "mode",
+          "type": "select",
+          "label": {
+            "en": "Heat mode",
+            "fr": "Mode de chauffe",
+            "de": "Heizmodus",
+            "es": "Modo de calor"
+          },
+          "required": true,
+          "default": "AUTO",
+          "options": [
+            {
+              "value": "ECONOMY",
+              "label": {
+                "en": "Economy",
+                "fr": "Économie",
+                "de": "Sparmodus",
+                "es": "Económico"
+              }
+            },
+            {
+              "value": "DAY",
+              "label": {
+                "en": "Day",
+                "fr": "Jour",
+                "de": "Tagmodus",
+                "es": "Día"
+              }
+            },
+            {
+              "value": "AUTO",
+              "label": {
+                "en": "Auto",
+                "fr": "Auto",
+                "de": "Automatik",
+                "es": "Automático"
+              }
+            },
+            {
+              "value": "READY",
+              "label": {
+                "en": "Ready",
+                "fr": "Prêt",
+                "de": "Bereit",
+                "es": "Listo"
+              }
+            },
+            {
+              "value": "REST",
+              "label": {
+                "en": "Rest",
+                "fr": "Repos",
+                "de": "Ruhemodus",
+                "es": "Reposo"
+              }
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "key": "heat_mode",
+          "type": "string",
+          "label": {
+            "en": "Heat mode",
+            "fr": "Mode de chauffe",
+            "de": "Heizmodus",
+            "es": "Modo de calor"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh_spa",
+      "label": {
+        "en": "Refresh the spa",
+        "fr": "Actualiser le spa",
+        "de": "Spa aktualisieren",
+        "es": "Actualizar el spa"
+      },
+      "description": {
+        "en": "Read the spa now and update its values in Gladys.",
+        "fr": "Lit le spa maintenant et met à jour ses valeurs dans Gladys.",
+        "de": "Liest den Spa sofort und aktualisiert seine Werte in Gladys.",
+        "es": "Lee el spa ahora y actualiza sus valores en Gladys."
+      },
+      "timeout_seconds": 30,
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "water_temperature",
+          "type": "number",
+          "label": {
+            "en": "Water temperature",
+            "fr": "Température de l’eau",
+            "de": "Wassertemperatur",
+            "es": "Temperatura del agua"
+          }
+        },
+        {
+          "key": "online",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Online",
+            "fr": "En ligne",
+            "de": "Online",
+            "es": "En línea"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "spa_status",
+      "label": {
+        "en": "Spa status",
+        "fr": "État du spa",
+        "de": "Spa-Status",
+        "es": "Estado del spa"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Water and target temperature, heating, filtration, jets and heat mode.",
+        "fr": "Température de l’eau et visée, chauffe, filtration, jets et mode de chauffe.",
+        "de": "Wasser- und Zieltemperatur, Heizung, Filtration, Düsen und Heizmodus.",
+        "es": "Temperatura del agua y objetivo, calefacción, filtración, chorros y modo."
+      },
+      "icon": "droplet",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Spa",
+            "fr": "Spa",
+            "de": "Spa",
+            "es": "Spa"
+          },
+          "required": true
+        }
+      ],
+      "action_timeout_seconds": 30
     }
   ]
 }
